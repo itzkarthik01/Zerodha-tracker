@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Folio — Portfolio Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-mark">▲</span>
+        <span class="logo-text">Folio</span>
+        <span class="logo-sub">by Zerodha CSV</span>
+      </div>
+      <nav class="header-nav">
+        <span id="fy-label" class="fy-badge">No data loaded</span>
+        <button class="btn-upload" id="uploadBtn">Upload CSV</button>
+        <input type="file" id="csvInput" accept=".csv" style="display:none" multiple />
+      </nav>
+    </div>
+  </header>
+
+  <!-- UPLOAD ZONE (shown when no data) -->
+  <section class="upload-zone" id="uploadZone">
+    <div class="upload-card">
+      <div class="upload-icon">📊</div>
+      <h1 class="upload-title">Track your portfolio<br />financial year by year.</h1>
+      <p class="upload-desc">Export your <strong>Holdings</strong> and <strong>P&amp;L</strong> CSVs from <a href="https://console.zerodha.com/reports/pnl" target="_blank" rel="noopener">Zerodha Console</a> and drop them here.</p>
+      <div class="drop-area" id="dropArea">
+        <div class="drop-label">Drop CSV files here</div>
+        <div class="drop-sub">or <button class="link-btn" id="uploadBtn2">browse files</button></div>
+      </div>
+      <div class="upload-steps">
+        <div class="step"><span class="step-num">1</span><span>Go to Console → Reports → P&amp;L</span></div>
+        <div class="step"><span class="step-num">2</span><span>Select Financial Year &amp; Download CSV</span></div>
+        <div class="step"><span class="step-num">3</span><span>Also download Holdings CSV from Portfolio</span></div>
+        <div class="step"><span class="step-num">4</span><span>Upload both files here</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD (hidden until data loaded) -->
+  <main class="dashboard" id="dashboard" style="display:none">
+
+    <!-- FY TABS -->
+    <div class="fy-tabs-bar">
+      <div class="fy-tabs" id="fyTabs"></div>
+      <button class="btn-sm" id="addMoreBtn">+ Add more CSVs</button>
+    </div>
+
+    <!-- KPI ROW -->
+    <section class="kpi-row" id="kpiRow"></section>
+
+    <!-- CHARTS ROW -->
+    <section class="charts-row">
+      <div class="chart-card">
+        <div class="chart-label">Portfolio Value Over Time</div>
+        <canvas id="lineChart" height="200"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-label">Allocation by Stock</div>
+        <canvas id="pieChart" height="200"></canvas>
+      </div>
+    </section>
+
+    <!-- FY COMPARISON -->
+    <section class="fy-compare-section" id="fyCompareSection">
+      <div class="section-title">Financial Year Comparison</div>
+      <canvas id="fyBarChart" height="120"></canvas>
+    </section>
+
+    <!-- HOLDINGS TABLE -->
+    <section class="table-section">
+      <div class="section-header">
+        <div class="section-title">Holdings</div>
+        <div class="table-controls">
+          <input type="text" class="search-input" id="searchInput" placeholder="Search stock…" />
+          <select class="sort-select" id="sortSelect">
+            <option value="pnl_desc">P&amp;L ↓</option>
+            <option value="pnl_asc">P&amp;L ↑</option>
+            <option value="value_desc">Value ↓</option>
+            <option value="alpha">A–Z</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="holdings-table" id="holdingsTable">
+          <thead>
+            <tr>
+              <th>Symbol</th>
+              <th>Qty</th>
+              <th>Avg Cost</th>
+              <th>Invested</th>
+              <th>Current Price</th>
+              <th>Current Value</th>
+              <th>P&amp;L</th>
+              <th>Return %</th>
+              <th>FY</th>
+            </tr>
+          </thead>
+          <tbody id="holdingsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- LIVE PRICE FETCH -->
+    <section class="live-section">
+      <div class="section-header">
+        <div class="section-title">Live Prices <span class="badge-beta">via Yahoo Finance</span></div>
+        <button class="btn-sm" id="fetchLiveBtn">↻ Refresh Prices</button>
+      </div>
+      <div class="live-status" id="liveStatus">Click Refresh to fetch latest NSE prices.</div>
+    </section>
+
+  </main>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
